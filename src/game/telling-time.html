@@ -1966,7 +1966,7 @@
     if (bridge && typeof bridge.stop === "function") {
       try { bridge.stop(); } catch (err) {}
     }
-    stopSpeech();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
   window.clockbridgeBack = function () {
     if (state.mode === "learn" && state.lesson > 0) {
