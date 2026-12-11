@@ -1,4 +1,4 @@
-import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE html>
+import{n as e,r as t,t as n}from"./index-B8I9fuEp.js";var r=t(e()),i=`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -11,9 +11,10 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     Explore: drag the hour and minute hands. The English phrase updates
     immediately. Hands snap to 5-minute marks unless 1-minute mode is on.
     Hear it (speech), show/hide digital, and +5 / −5 (plus hours).
-    Learn: eight short lessons in Russian — hands, o’clock, past, quarter
-    and half, to, quarter to, the It’s phrase, and exact minutes — each
-    with clocks, a listen button, and one check.
+    Learn: eight short lessons, in English or in Russian (EN / RU).
+    Same clocks, one check each. After every quiz or set-clock answer,
+    a note explains the phrase in the language you picked.
+    Theme: the moon / sun button switches light and dark.
     Quiz: the main game. A phrase is shown (or, on Expert, a digital time
     or a phrase to match to digits). Pick the right clock or answer.
     A cat walks a bridge — one plank per round. Three lives. A miss
@@ -47,9 +48,34 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     --gold: #e0a106;
     --terra-soft: #fff1e8;
     --shadow: 0 10px 28px rgba(48, 32, 16, 0.08);
+    --glow-a: #ffe7c4;
+    --glow-b: #d7efe8;
+    --tab-bg: rgba(255, 250, 243, 0.72);
     --radius: 18px;
     --sans: "Avenir Next", "Segoe UI", "Gill Sans", "Trebuchet MS", sans-serif;
     --display: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #12171b;
+    --bg-2: #1c242b;
+    --ink: #f6f1e8;
+    --muted: #b7c2c9;
+    --line: #3d4a54;
+    --terra: #e4845c;
+    --terra-ink: #1c110e;
+    --green: #8ed4ad;
+    --green-soft: #173328;
+    --red: #f0a8a2;
+    --red-soft: #3c2422;
+    --gold: #f0c14a;
+    --terra-soft: #3a261e;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    --glow-a: #3a2a22;
+    --glow-b: #16302c;
+    --tab-bg: rgba(28, 36, 43, 0.92);
+    color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
@@ -58,13 +84,12 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     margin: 0;
     color: var(--ink);
     background:
-      radial-gradient(900px 420px at 0% -10%, #ffe7c4 0%, transparent 55%),
-      radial-gradient(700px 380px at 100% 0%, #d7efe8 0%, transparent 50%),
+      radial-gradient(900px 420px at 0% -10%, var(--glow-a) 0%, transparent 55%),
+      radial-gradient(700px 380px at 100% 0%, var(--glow-b) 0%, transparent 50%),
       var(--bg);
     font-family: var(--sans);
     font-size: 16px;
     line-height: 1.45;
-    color-scheme: light;
     -webkit-font-smoothing: antialiased;
   }
   button, input { font: inherit; color: inherit; }
@@ -109,8 +134,25 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     line-height: 1;
   }
   .tag { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
-  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .best { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+  .lang-switch {
+    display: flex;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .lang-switch button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .lang-switch button.on { background: var(--ink); color: var(--bg-2); }
   .icon-btn {
     width: 44px;
     height: 44px;
@@ -128,7 +170,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     gap: 6px;
     margin: 12px 0;
     padding: 4px;
-    background: rgba(255, 250, 243, 0.72);
+    background: var(--tab-bg);
     border: 1px solid var(--line);
     border-radius: 999px;
     overflow-x: auto;
@@ -576,6 +618,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     .btn.xl { width: 100%; }
     .tab { font-size: 0.78rem; padding: 0 8px; }
     .hud { grid-template-columns: auto 1fr auto; }
+    .top .best { display: none; }
     .streak { grid-column: 1 / -1; text-align: left; min-height: 0; }
     .streak:empty { display: none; }
   }
@@ -674,6 +717,8 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     face: FACE_LIST.some(function (f) { return f.id === settings.face; }) ? settings.face : "school",
     snap: settings.snap === 1 ? 1 : 5,
     showDigital: !!settings.showDigital,
+    lang: settings.lang === "ru" ? "ru" : "en",
+    theme: settings.theme === "dark" ? "dark" : "light",
     time: { h: 10, m: 10 },
     lesson: 0,
     lessonPick: null,
@@ -688,7 +733,9 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       muted: state.muted,
       face: state.face,
       snap: state.snap,
-      showDigital: state.showDigital
+      showDigital: state.showDigital,
+      lang: state.lang,
+      theme: state.theme
     };
   }
 
@@ -844,6 +891,36 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     return line + "Минут больше 30: считаем, сколько осталось to до следующего часа.";
   }
 
+  function explainEn(h, m) {
+    var line = phraseBare(h, m) + " is " + formatDigital(h, m) + ". ";
+    if (m === 0) return line + "No minutes: say the hour, then o\\u2019clock.";
+    if (m === 15) return line + "Fifteen minutes is quarter past the same hour.";
+    if (m === 30) return line + "Half past stays on this hour, not the next one.";
+    if (m === 45) return line + "Forty-five minutes is quarter to the next hour.";
+    if (m < 30) {
+      if (m === 1 || m % 5 !== 0) return line + "Under 30, and not a five-minute mark: say the number, minute or minutes, then past and this hour.";
+      return line + "Under 30 minutes: count past this hour.";
+    }
+    if ((60 - m) === 1 || (60 - m) % 5 !== 0) return line + "Count what is left until the next hour, then say minutes to.";
+    return line + "Over 30 minutes: count how many are left to the next hour.";
+  }
+
+  function explain(h, m) {
+    return state.lang === "ru" ? explainRu(h, m) : explainEn(h, m);
+  }
+
+  function meaningEn(h, m) {
+    var H = hourName(h);
+    var N = nextHourName(h);
+    if (m === 0) return "exactly " + H;
+    if (m === 15) return "15 minutes after " + H;
+    if (m === 30) return "30 minutes after " + H;
+    if (m === 45) return "15 minutes before " + N;
+    if (m < 30) return m + (m === 1 ? " minute" : " minutes") + " after " + H;
+    var left = 60 - m;
+    return left + (left === 1 ? " minute" : " minutes") + " before " + N;
+  }
+
   var LESSONS = [
     {
       title: "Две стрелки",
@@ -859,7 +936,22 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Сколько минут, если длинная стрелка на цифре 4?",
       options: ["4 минуты", "20 минут", "40 минут"],
       answer: 1,
-      why: "Каждая цифра \\u2014 это 5 минут. 4 \\u00d7 5 = 20, поэтому на цифре 4 всегда двадцать минут."
+      why: "Каждая цифра \\u2014 это 5 минут. 4 \\u00d7 5 = 20, поэтому на цифре 4 всегда двадцать минут.",
+      en: {
+        title: "The two hands",
+        paras: [
+          "An English clock has two hands. The short one is the hour. The long one is the minutes. One full turn of the long hand is 60 minutes, and one hour.",
+          "Each number is also a five-minute mark. 1 is 5 minutes, 2 is 10, 3 is 15, 6 is 30, 9 is 45, and 12 is zero."
+        ],
+        rule: "Read the long hand first, then the short hand. The hour does not change until the long hand reaches 12.",
+        hints: [
+          "The long hand is on 12, so there are no minutes. The short hand says three.",
+          "The long hand is on 4: 4 \\u00d7 5 = 20. The short hand has crept forward, but the hour is still three."
+        ],
+        ask: "How many minutes is the long hand on the number 4?",
+        options: ["4 minutes", "20 minutes", "40 minutes"],
+        why: "Each number is 5 minutes. 4 \\u00d7 5 = 20, so the number 4 is always twenty minutes."
+      }
     },
     {
       title: "Ровно час \\u2014 o\\u2019clock",
@@ -876,7 +968,23 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Как сказать 9:00?",
       options: ["nine o\\u2019clock", "nine hours", "o\\u2019clock nine"],
       answer: 0,
-      why: "Сначала час, потом o\\u2019clock: nine o\\u2019clock. It\\u2019s nine o\\u2019clock \\u2014 девять часов ровно."
+      why: "Сначала час, потом o\\u2019clock: nine o\\u2019clock. It\\u2019s nine o\\u2019clock \\u2014 девять часов ровно.",
+      en: {
+        title: "On the hour \\u2014 o\\u2019clock",
+        paras: [
+          "When there are no minutes, say the hour and o\\u2019clock. It is short for of the clock.",
+          "It\\u2019s three o\\u2019clock means exactly three. Do not add hours: not three hours."
+        ],
+        rule: "0 minutes \\u2192 hour + o\\u2019clock. It\\u2019s seven o\\u2019clock.",
+        hints: [
+          "One o\\u2019clock uses one, not a.",
+          "Exactly seven.",
+          "Midnight and noon both sound the same: twelve o\\u2019clock."
+        ],
+        ask: "How do you say 9:00?",
+        options: ["nine o\\u2019clock", "nine hours", "o\\u2019clock nine"],
+        why: "Hour first, then o\\u2019clock: nine o\\u2019clock. It\\u2019s nine o\\u2019clock is exactly nine."
+      }
     },
     {
       title: "После часа \\u2014 past",
@@ -894,7 +1002,23 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Что значит ten past six?",
       options: ["6:10", "10:06", "6:50"],
       answer: 0,
-      why: "Ten \\u2014 десять минут, past six \\u2014 после шести. Это 6:10, десять минут седьмого."
+      why: "Ten \\u2014 десять минут, past six \\u2014 после шести. Это 6:10, десять минут седьмого.",
+      en: {
+        title: "After the hour \\u2014 past",
+        paras: [
+          "Up to 30 minutes, read from the current hour: how many minutes + past + the hour.",
+          "Use the short words: 5 is five, 10 is ten, 20 is twenty, 25 is twenty-five. You usually drop the word minutes."
+        ],
+        rule: "minutes + past + this hour. Five past three = 3:05.",
+        hints: [
+          "Five minutes after six.",
+          "Ten past means ten minutes after six.",
+          "Twenty-five is written with a hyphen."
+        ],
+        ask: "What does ten past six mean?",
+        options: ["6:10", "10:06", "6:50"],
+        why: "Ten is ten minutes, past six is after six. That is 6:10."
+      }
     },
     {
       title: "Четверть и половина",
@@ -911,7 +1035,22 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Half past two \\u2014 это\\u2026",
       options: ["2:30", "3:30", "2:15"],
       answer: 0,
-      why: "Half past всегда про текущий час. Half past two \\u2014 половина третьего, 2:30, а не три тридцать."
+      why: "Half past всегда про текущий час. Half past two \\u2014 половина третьего, 2:30, а не три тридцать.",
+      en: {
+        title: "Quarter and half",
+        paras: [
+          "Fifteen minutes is a quarter of an hour: quarter. Thirty minutes is half.",
+          "Half past three is still three o\\u2019clock, 3:30, not four. The hour does not jump."
+        ],
+        rule: "quarter past = :15. half past = :30 of the same hour.",
+        hints: [
+          "A quarter after eight. Fifteen past is understood, but quarter past is the usual phrase.",
+          "Half an hour after eight. The hour in the phrase is eight, not nine."
+        ],
+        ask: "Half past two is\\u2026",
+        options: ["2:30", "3:30", "2:15"],
+        why: "Half past stays on the same hour. Half past two is 2:30, not half past three."
+      }
     },
     {
       title: "До следующего часа \\u2014 to",
@@ -930,7 +1069,24 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Twenty to seven \\u2014 это\\u2026",
       options: ["6:40", "7:20", "7:40"],
       answer: 0,
-      why: "To seven значит «до семи». Двадцать минут до семи \\u2014 это 6:40, без двадцати семь."
+      why: "To seven значит «до семи». Двадцать минут до семи \\u2014 это 6:40, без двадцати семь.",
+      en: {
+        title: "Before the next hour \\u2014 to",
+        paras: [
+          "After 30 minutes, count what is left until the next hour: minutes left + to + the next hour.",
+          "3:40 is twenty minutes before four: twenty to four. 3:35 is twenty-five to four. 3:50 is ten to four. 3:55 is five to four.",
+          "The short hand is already nearer the next hour. The minutes are still to that hour."
+        ],
+        rule: "minutes left + to + the next hour. Twenty to four = 3:40.",
+        hints: [
+          "Twenty minutes before six.",
+          "Twenty-five minutes before six.",
+          "Ten minutes before twelve."
+        ],
+        ask: "Twenty to seven is\\u2026",
+        options: ["6:40", "7:20", "7:40"],
+        why: "To seven means before seven. Twenty minutes before seven is 6:40."
+      }
     },
     {
       title: "Quarter to и переход через 12",
@@ -947,7 +1103,23 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Quarter to one \\u2014 это\\u2026",
       options: ["12:45", "1:45", "1:15"],
       answer: 0,
-      why: "One \\u2014 час, который сейчас наступит после двенадцати. Без четверти час = 12:45."
+      why: "One \\u2014 час, который сейчас наступит после двенадцати. Без четверти час = 12:45.",
+      en: {
+        title: "Quarter to, and past twelve",
+        paras: [
+          "Forty-five minutes is a quarter before the next hour: quarter to. Quarter to four is 3:45.",
+          "After twelve comes one, not thirteen. Quarter to one is 12:45. Five past twelve is 12:05. Five to twelve is 11:55."
+        ],
+        rule: "quarter to + the next hour = :45. After 12, the next hour is one.",
+        hints: [
+          "A quarter before three.",
+          "The next hour is one, not thirteen.",
+          "Five minutes before twelve, not before eleven."
+        ],
+        ask: "Quarter to one is\\u2026",
+        options: ["12:45", "1:45", "1:15"],
+        why: "One is the hour that comes after twelve. A quarter before that hour is 12:45."
+      }
     },
     {
       title: "Фраза целиком \\u2014 It\\u2019s",
@@ -964,7 +1136,23 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "Как правильно сказать 4:30?",
       options: ["It\\u2019s half past four", "It\\u2019s half to four", "It\\u2019s four and a half"],
       answer: 0,
-      why: "Половина \\u2014 это half past и тот же час. Half to не говорят. It\\u2019s half past four \\u2014 половина пятого."
+      why: "Половина \\u2014 это half past и тот же час. Half to не говорят. It\\u2019s half past four \\u2014 половина пятого.",
+      en: {
+        title: "The full phrase \\u2014 It\\u2019s",
+        paras: [
+          "A full sentence starts with It\\u2019s, short for it is. It\\u2019s half past six. It\\u2019s five to twelve.",
+          "In the quiz the phrase may drop It\\u2019s. The meaning stays the same. The apostrophe marks missing letters, in It\\u2019s and in o\\u2019clock."
+        ],
+        rule: "It\\u2019s + the time. It\\u2019s = it is.",
+        hints: [
+          "It\\u2019s half past four.",
+          "It\\u2019s five to twelve.",
+          "It\\u2019s quarter past eight."
+        ],
+        ask: "What is the right way to say 4:30?",
+        options: ["It\\u2019s half past four", "It\\u2019s half to four", "It\\u2019s four and a half"],
+        why: "Half an hour is half past the same hour. Nobody says half to. It\\u2019s half past four is 4:30."
+      }
     },
     {
       title: "Любая минута и ловушки",
@@ -982,7 +1170,24 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       ask: "One minute to two \\u2014 это\\u2026",
       options: ["1:59", "2:01", "1:01"],
       answer: 0,
-      why: "To two \\u2014 до двух осталась одна минута. Это 1:59. 2:01 было бы one minute past two, а 1:01 \\u2014 one minute past one."
+      why: "To two \\u2014 до двух осталась одна минута. Это 1:59. 2:01 было бы one minute past two, а 1:01 \\u2014 one minute past one.",
+      en: {
+        title: "Any minute, and the traps",
+        paras: [
+          "If the minute is not a five-minute mark, say the full number and put minute or minutes back. One minute uses minute. Two or more use minutes.",
+          "One minute past one is 1:01. Twenty-one minutes past two is 2:21. Twenty-nine minutes to five is 4:31. One minute to two is 1:59.",
+          "Traps: half past does not jump the hour; to uses the next hour; at :45 and :50 the short hand is already near the next number. o\\u2019clock is only for zero minutes. Easy and Medium use the marks. Hard asks any minute."
+        ],
+        rule: "1 \\u2192 minute. 2 or more \\u2192 minutes. Past and to work the same way.",
+        hints: [
+          "One minute, so minute, with no -s.",
+          "Twenty-one minutes, with -s.",
+          "29 minutes are left before five, so to five."
+        ],
+        ask: "One minute to two is\\u2026",
+        options: ["1:59", "2:01", "1:01"],
+        why: "To two means one minute is left before two. That is 1:59. 2:01 would be one minute past two, and 1:01 is one minute past one."
+      }
     }
   ];
 
@@ -1314,15 +1519,51 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     return size + " different times in the pool. Each game draws a new random " + GOAL + " \\u2014 never a fixed list.";
   }
 
+  function themeIcon(dark) {
+    if (dark) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.6v2.2M12 19.2v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.2 3.1a8.4 8.4 0 1 0 5.6 14.6A8.1 8.1 0 0 1 15.2 3.1z"/></svg>';
+  }
+
+  function isRu() { return state.lang === "ru"; }
+
+  function lessonAt(i) {
+    var raw = LESSONS[i];
+    if (!raw) return null;
+    if (isRu() || !raw.en) return raw;
+    var en = raw.en;
+    return {
+      title: en.title,
+      paras: en.paras,
+      rule: en.rule,
+      ladder: raw.ladder,
+      examples: raw.examples.map(function (ex, idx) {
+        return { h: ex.h, m: ex.m, hint: en.hints[idx] || "" };
+      }),
+      ask: en.ask,
+      options: en.options,
+      answer: raw.answer,
+      why: en.why
+    };
+  }
+
   function headerHTML() {
     var kind = state.mode === "set" ? "set" : "quiz";
     var best = bestFor(kind);
+    var learnLabel = isRu() ? "Урок" : "Learn";
+    var tag = isRu() && state.mode === "learn" ? "Уроки на русском" : "Tell the time in English";
+    var dark = state.theme === "dark";
     return '<header class="top"><div class="brand">' + logoMark() +
-      '<div><p class="word">Clockbridge</p><p class="tag">' + (state.mode === "learn" ? "Уроки на русском" : "Tell the time in English") + "</p></div></div>" +
+      '<div><p class="word">Clockbridge</p><p class="tag">' + tag + "</p></div></div>" +
       '<div class="top-actions"><p class="best">Best ' + (best > 0 ? formatScore(best) : "\\u2014") + "</p>" +
+      '<div class="lang-switch" role="group" aria-label="Lesson language">' +
+      '<button type="button" data-action="lang" data-lang="en" aria-pressed="' + (!isRu()) + '"' + (isRu() ? "" : ' class="on"') + ' aria-label="Lessons in English">EN</button>' +
+      '<button type="button" data-action="lang" data-lang="ru" aria-pressed="' + isRu() + '"' + (isRu() ? ' class="on"' : "") + ' aria-label="Обучение на русском">RU</button></div>' +
+      '<button type="button" class="icon-btn" data-action="theme" aria-pressed="' + dark + '" aria-label="' + (dark ? "Switch to light theme" : "Switch to dark theme") + '">' + themeIcon(dark) + "</button>" +
       '<button type="button" class="icon-btn" data-action="toggle-mute" aria-pressed="' + state.muted + '" aria-label="' + (state.muted ? "Unmute sounds" : "Mute sounds") + '">' + soundIcon(state.muted) + "</button></div></header>" +
       '<div class="tabs" role="tablist">' +
-      [["learn", "Урок"], ["explore", "Explore"], ["quiz", "Quiz"], ["set", "Set clock"]].map(function (pair) {
+      [["learn", learnLabel], ["explore", "Explore"], ["quiz", "Quiz"], ["set", "Set clock"]].map(function (pair) {
         return '<button type="button" class="tab" role="tab" aria-selected="' + (state.mode === pair[0]) + '" data-action="mode" data-mode="' + pair[0] + '">' + pair[1] + "</button>";
       }).join("") +
       "</div>";
@@ -1444,7 +1685,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     }
     var fb = game.feedback
       ? '<p class="feedback ' + (game.feedback.ok ? "good" : "bad") + '">' + escapeHTML(game.feedback.ok ? "Yes \\u2014 that\\u2019s the one." : missLine(round)) + "</p>" +
-        '<p class="gloss">' + escapeHTML(explainRu(round.h, round.m)) + "</p>"
+        '<p class="gloss">' + escapeHTML(explain(round.h, round.m)) + "</p>"
       : '<p class="keys">Keys <kbd>1</kbd>\\u2013<kbd>' + round.options.length + "</kbd> to answer \\u00b7 <kbd>S</kbd> to hear</p>";
     return '<div class="hud">' + heartsHTML(game.lives) +
       '<p class="round">' + (game.index + 1) + " / " + game.rounds.length + "</p>" +
@@ -1462,7 +1703,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     var shown = round.useIts ? "It" + APOS + "s " + round.bare : round.bare;
     var fb = game.feedback
       ? '<p class="feedback ' + (game.feedback.ok ? "good" : "bad") + '">' + escapeHTML(game.feedback.ok ? "Yes \\u2014 the hands match." : "Not quite. The clock moves to " + round.bare + ".") + "</p>" +
-        '<p class="gloss">' + escapeHTML(explainRu(round.h, round.m)) + "</p>"
+        '<p class="gloss">' + escapeHTML(explain(round.h, round.m)) + "</p>"
       : '<p class="keys">Arrows set the hands \\u00b7 <kbd>Enter</kbd> checks \\u00b7 <kbd>S</kbd> hears it</p>';
     return '<div class="hud">' + heartsHTML(game.lives) +
       '<p class="round">' + (game.index + 1) + " / " + game.rounds.length + "</p>" +
@@ -1498,9 +1739,11 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
   function helpHTML() {
     if (state.game && state.game.status === "play") return "";
     return '<details class="help"><summary>How to play</summary><div class="help-body">' +
-      "<p><strong>Урок</strong> \\u2014 восемь коротких объяснений на русском: стрелки, o\\u2019clock, past, quarter и half, to, переход через 12, фраза It\\u2019s и точные минуты. В конце каждого урока одна проверка.</p>" +
+      (isRu()
+        ? "<p><strong>Урок</strong> \\u2014 восемь коротких объяснений на русском: стрелки, o\\u2019clock, past, quarter и half, to, переход через 12, фраза It\\u2019s и точные минуты. Кнопка RU включает это обучение. EN \\u2014 те же уроки полностью по-английски.</p>"
+        : "<p><strong>Learn</strong> \\u2014 eight short lessons in English: the hands, o\\u2019clock, past, quarter and half, to, past twelve, It\\u2019s, and exact minutes. Each lesson ends with one check. RU switches the same lessons, and the notes after each answer, into Russian.</p>") +
       "<p><strong>Explore</strong> \\u2014 drag the hands. They snap every five minutes unless you choose one-minute mode. The phrase changes as you drag.</p>" +
-      "<p><strong>Quiz</strong> \\u2014 up to 20 rounds. Medium uses all 144 five-minute times (12 hours \\u00d7 12 marks). Each game shuffles that pool and deals a new 20, then spreads similar times apart. Three lives. A wrong tap shows the right clock and costs one life. After every answer a Russian note explains the phrase. You only stop early if lives hit zero.</p>" +
+      "<p><strong>Quiz</strong> \\u2014 up to 20 rounds. Medium uses all 144 five-minute times (12 hours \\u00d7 12 marks). Each game shuffles that pool and deals a new 20, then spreads similar times apart. Three lives. A wrong tap shows the right clock and costs one life. After every answer a short note explains the phrase. You only stop early if lives hit zero.</p>" +
       "<p><strong>Set clock</strong> \\u2014 move the hands to the phrase, then check. Digital is a hint and halves the points.</p>" +
       "<p><strong>Phrases</strong> \\u2014 five past, ten past, quarter past, twenty past, twenty-five past, half past, then twenty-five to, twenty to, quarter to, ten to, five to, and o" + APOS + "clock. Hard adds \\u201cone minute past\\u201d and the rest.</p>" +
       "<p><strong>Keys</strong> \\u2014 arrows move a clock, <kbd>S</kbd> speaks, <kbd>1</kbd>\\u2013<kbd>6</kbd> answer, <kbd>Enter</kbd> checks hands you set, <kbd>D</kbd> toggles digital in Explore.</p>" +
@@ -1512,15 +1755,15 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       clockSVG({ h: ex.h, m: ex.m }, "school", false) +
       '<p class="en-phrase">' + escapeHTML(phraseBare(ex.h, ex.m)) + "</p>" +
       '<p class="digital-read">' + formatDigital(ex.h, ex.m) + "</p>" +
-      '<p class="ru-gloss">' + escapeHTML(meaningRu(ex.h, ex.m)) + "</p>" +
+      '<p class="ru-gloss">' + escapeHTML(isRu() ? meaningRu(ex.h, ex.m) : meaningEn(ex.h, ex.m)) + "</p>" +
       (ex.hint ? '<p class="example-hint">' + escapeHTML(ex.hint) + "</p>" : "") +
-      '<button type="button" class="btn" data-action="speak-time" data-h="' + ex.h + '" data-m="' + ex.m + '">Слушать</button>' +
+      '<button type="button" class="btn" data-action="speak-time" data-h="' + ex.h + '" data-m="' + ex.m + '">' + (isRu() ? "Слушать" : "Listen") + "</button>" +
       "</article>";
   }
 
   function ladderHTML(ladder) {
     if (!ladder) return "";
-    return '<div class="ladder" aria-label="Цепочка фраз">' + ladder.minutes.map(function (m) {
+    return '<div class="ladder" aria-label="' + (isRu() ? "Цепочка фраз" : "Phrase chain") + '">' + ladder.minutes.map(function (m) {
       return '<button type="button" class="ladder-btn" data-action="speak-time" data-h="' + ladder.h + '" data-m="' + m + '">' + escapeHTML(phraseBare(ladder.h, m)) + "</button>";
     }).join("") + "</div>";
   }
@@ -1539,30 +1782,32 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     var why = "";
     if (answered) {
       var ok = picked === lesson.answer;
-      why = '<p class="why ' + (ok ? "good" : "bad") + '">' + escapeHTML((ok ? "Верно. " : "Не совсем. ") + lesson.why) + "</p>";
+      why = '<p class="why ' + (ok ? "good" : "bad") + '">' + escapeHTML((ok ? (isRu() ? "Верно. " : "Correct. ") : (isRu() ? "Не совсем. " : "Not quite. ")) + lesson.why) + "</p>";
     }
-    return '<div class="panel ask"><p class="field-label">Проверка</p><p class="check-q">' + escapeHTML(lesson.ask) + "</p>" + opts + why + "</div>";
+    return '<div class="panel ask"><p class="field-label">' + (isRu() ? "Проверка" : "Check") + "</p><p class=\\"check-q\\">" + escapeHTML(lesson.ask) + "</p>" + opts + why + "</div>";
   }
 
   function learnHTML() {
-    var lesson = LESSONS[state.lesson] || LESSONS[0];
+    var lesson = lessonAt(state.lesson) || lessonAt(0);
     var last = state.lesson >= LESSONS.length - 1;
     var pips = LESSONS.map(function (item, i) {
-      return '<button type="button" class="pip' + (i === state.lesson ? " on" : "") + '" data-action="lesson-go" data-i="' + i + '" aria-current="' + (i === state.lesson) + '" aria-label="Урок ' + (i + 1) + ": " + escapeHTML(item.title) + '">' + (i + 1) + "</button>";
+      var title = lessonAt(i).title;
+      var label = (isRu() ? "Урок " : "Lesson ") + (i + 1) + ": " + title;
+      return '<button type="button" class="pip' + (i === state.lesson ? " on" : "") + '" data-action="lesson-go" data-i="' + i + '" aria-current="' + (i === state.lesson) + '" aria-label="' + escapeHTML(label) + '">' + (i + 1) + "</button>";
     }).join("");
     var paras = lesson.paras.map(function (p) { return '<p class="lead">' + escapeHTML(p) + "</p>"; }).join("");
     var nav = '<div class="lesson-nav">' +
-      '<button type="button" class="btn" data-action="lesson-step" data-by="-1"' + (state.lesson === 0 ? " disabled" : "") + ">Назад</button>" +
+      '<button type="button" class="btn" data-action="lesson-step" data-by="-1"' + (state.lesson === 0 ? " disabled" : "") + ">" + (isRu() ? "Назад" : "Back") + "</button>" +
       (last
-        ? '<button type="button" class="btn primary" data-action="mode" data-mode="quiz">К викторине</button>'
-        : '<button type="button" class="btn primary" data-action="lesson-step" data-by="1">Дальше</button>') +
+        ? '<button type="button" class="btn primary" data-action="mode" data-mode="quiz">' + (isRu() ? "К викторине" : "Play the quiz") + "</button>"
+        : '<button type="button" class="btn primary" data-action="lesson-step" data-by="1">' + (isRu() ? "Дальше" : "Next") + "</button>") +
       "</div>";
     var done = last
-      ? '<div class="row"><button type="button" class="btn" data-action="mode" data-mode="explore">Открыть часы</button></div>'
+      ? '<div class="row"><button type="button" class="btn" data-action="mode" data-mode="explore">' + (isRu() ? "Открыть часы" : "Open the clock") + "</button></div>"
       : "";
-    return '<section class="lesson" lang="ru">' +
-      '<div class="pips" role="group" aria-label="Уроки">' + pips + "</div>" +
-      '<div class="lesson-head"><p class="eyebrow">Урок ' + (state.lesson + 1) + " из " + LESSONS.length + "</p>" +
+    return '<section class="lesson" lang="' + (isRu() ? "ru" : "en") + '">' +
+      '<div class="pips" role="group" aria-label="' + (isRu() ? "Уроки" : "Lessons") + '">' + pips + "</div>" +
+      '<div class="lesson-head"><p class="eyebrow">' + (isRu() ? "Урок " : "Lesson ") + (state.lesson + 1) + (isRu() ? " из " : " of ") + LESSONS.length + "</p>" +
       '<h2 class="lesson-title">' + escapeHTML(lesson.title) + "</h2></div>" +
       paras +
       '<p class="rule">' + escapeHTML(lesson.rule) + "</p>" +
@@ -1590,6 +1835,8 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
   }
 
   function render() {
+    document.documentElement.dataset.theme = state.theme === "dark" ? "dark" : "light";
+    document.documentElement.lang = isRu() ? "ru" : "en";
     var app = document.getElementById("app");
     app.innerHTML = '<div class="app" data-screen="' + screenName() + '">' + headerHTML() + stageHTML() + helpHTML() + "</div>";
   }
@@ -1995,7 +2242,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     state.lesson = next;
     state.lessonPick = null;
     render();
-    announce(LESSONS[next].title);
+    announce(lessonAt(next).title);
   }
 
   function onAction(action, el) {
@@ -2022,6 +2269,19 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     if (action === "toggle-mute") {
       unlockAudio();
       state.muted = !state.muted;
+      saveSettings();
+      render();
+      return;
+    }
+    if (action === "theme") {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveSettings();
+      render();
+      return;
+    }
+    if (action === "lang") {
+      state.lang = el.dataset.lang === "ru" ? "ru" : "en";
+      state.lessonPick = null;
       saveSettings();
       render();
       return;
@@ -2058,12 +2318,12 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       state.lesson = idx;
       state.lessonPick = null;
       render();
-      announce(LESSONS[idx].title);
+      announce(lessonAt(idx).title);
       return;
     }
     if (action === "lesson-pick") {
       if (state.mode !== "learn" || state.lessonPick !== null) return;
-      var lesson = LESSONS[state.lesson];
+      var lesson = lessonAt(state.lesson);
       var pick = Number(el.dataset.i);
       if (!lesson || pick < 0 || pick >= lesson.options.length) return;
       state.lessonPick = pick;
@@ -2071,7 +2331,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
       if (pick === lesson.answer) sfxCorrect();
       else sfxWrong();
       render();
-      announce((pick === lesson.answer ? "Верно. " : "Не совсем. ") + lesson.why);
+      announce((pick === lesson.answer ? (isRu() ? "Верно. " : "Correct. ") : (isRu() ? "Не совсем. " : "Not quite. ")) + lesson.why);
       return;
     }
     if (action === "start") { startGame(el.dataset.kind === "set" ? "set" : "quiz"); return; }
@@ -2283,8 +2543,12 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     LESSONS.forEach(function (lesson) {
       if (lesson.answer < 0 || lesson.answer >= lesson.options.length) console.error("lesson answer", lesson.title);
       if (!lesson.examples.length) console.error("lesson examples", lesson.title);
+      if (!lesson.en || lesson.en.options.length !== lesson.options.length) console.error("lesson en options", lesson.title);
+      if (!lesson.en || lesson.en.hints.length !== lesson.examples.length) console.error("lesson en hints", lesson.title);
+      if (lesson.en.answer !== undefined) console.error("answer should stay shared", lesson.title);
     });
-    if (!explainRu(3, 15).length) console.error("explain");
+    if (!explainRu(3, 15).length || !explainEn(3, 15).length) console.error("explain");
+    if (meaningEn(3, 20) !== "20 minutes after three") console.error("meaningEn", meaningEn(3, 20));
   }
 
   selfCheck();
@@ -2294,6 +2558,7 @@ import{n as e,r as t,t as n}from"./index-Z3wQPuk8.js";var r=t(e()),i=`<!DOCTYPE 
     phraseBare: phraseBare,
     meaningRu: meaningRu,
     explainRu: explainRu,
+    explainEn: explainEn,
     buildPool: buildPool,
     selectGameTimes: selectGameTimes,
     makeOptions: makeOptions,

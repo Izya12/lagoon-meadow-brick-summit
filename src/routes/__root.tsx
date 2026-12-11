@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Learn to tell the time in English, with short lessons in Russian. Explore a clock, quiz a fresh random 20 times, or set the hands yourself.",
+          "Learn to tell the time in English. Lessons in English or Russian, a light or dark theme, a fresh random quiz, or set the hands yourself.",
       },
       { name: "theme-color", content: "#f3ecdf" },
     ],
