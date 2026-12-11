@@ -147,4 +147,7 @@ Compose, WebView, сеть, аккаунты, аналитика, вшитые �
 
 ## Статус
 
-- Этап 1 начат в `android/`: Activity, prefs, шапка EN/RU и светлая/тёмная тема.
+- Этап 1 ✅: Activity, prefs (язык, тема, рекорд), шапка EN/RU/тема/рекорд.
+- Этап 2 ✅: `ClockView` — 4 стиля (school, minimal, bold, night), drag + snap 5 мин, фраза на экране.
+- Этап 3 ✅: `time/Phrase`, `PhraseRu`, `Pool`, `game/Distractors`; юнит-тесты в `app/src/test`.
+- Дальше: Explore (TTS, ±5), Quiz, Set the Clock, уроки, release APK.

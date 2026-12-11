@@ -6,16 +6,24 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.clockbridge.app.platform.Prefs
+import com.clockbridge.app.time.formatDigital
+import com.clockbridge.app.time.meaningRu
+import com.clockbridge.app.ui.ClockView
 
 class MainActivity : Activity() {
     private lateinit var prefs: Prefs
+    private lateinit var clock: ClockView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
         setTheme(if (prefs.dark) R.style.Theme_Clockbridge_Dark else R.style.Theme_Clockbridge)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        paint()
+
+        clock = findViewById(R.id.clock)
+        clock.darkTheme = prefs.dark
+        clock.setTime(com.clockbridge.app.time.ClockTime(10, 10))
+        clock.onTimeChanged = { _, _ -> refreshPhrase() }
 
         findViewById<Button>(R.id.btnEn).setOnClickListener {
             prefs.lang = Prefs.LANG_EN
@@ -29,6 +37,8 @@ class MainActivity : Activity() {
             prefs.dark = !prefs.dark
             recreate()
         }
+
+        paint()
     }
 
     private fun paint() {
@@ -41,12 +51,19 @@ class MainActivity : Activity() {
 
         findViewById<LinearLayout>(R.id.root).setBackgroundColor(bg)
         findViewById<TextView>(R.id.title).setTextColor(ink)
+
+        val bestTv = findViewById<TextView>(R.id.best)
+        bestTv.setTextColor(muted)
+        bestTv.text = if (ru) "Рекорд: ${prefs.bestScore}" else "Best: ${prefs.bestScore}"
+
         val status = findViewById<TextView>(R.id.status)
-        status.setTextColor(ink)
+        status.setTextColor(muted)
         status.text = if (ru) {
-            "Язык уроков: русский\nТема: " + if (dark) "тёмная" else "светлая"
+            "Этап 2: перетащите стрелки (шаг 5 мин).\nЯзык уроков: русский · тема: " +
+                if (dark) "тёмная" else "светлая"
         } else {
-            "Lesson language: English\nTheme: " + if (dark) "dark" else "light"
+            "Stage 2: drag the hands (5‑minute snap).\nLesson language: English · theme: " +
+                if (dark) "dark" else "light"
         }
 
         val en = findViewById<Button>(R.id.btnEn)
@@ -63,5 +80,27 @@ class MainActivity : Activity() {
             dark -> "Light"
             else -> "Dark"
         }
+
+        clock.darkTheme = dark
+        refreshPhrase()
+    }
+
+    private fun refreshPhrase() {
+        val ru = prefs.lang == Prefs.LANG_RU
+        val ink = if (prefs.dark) 0xFFF4EFE6.toInt() else 0xFF1C2430.toInt()
+        val phraseTv = findViewById<TextView>(R.id.phrase)
+        phraseTv.setTextColor(ink)
+        val bare = clock.currentPhrase()
+        val digital = formatDigital(clock.hour, clock.minute)
+        phraseTv.text = if (ru) {
+            "$bare\n$digital · ${meaningRu(clock.hour, clock.minute)}"
+        } else {
+            "$bare · $digital"
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        finish()
     }
 }

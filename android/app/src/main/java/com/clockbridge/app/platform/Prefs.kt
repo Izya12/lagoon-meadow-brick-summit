@@ -17,6 +17,12 @@ class Prefs(context: Context) {
             sp.edit().putBoolean(KEY_DARK, value).apply()
         }
 
+    var bestScore: Int
+        get() = sp.getInt(KEY_BEST, 0)
+        set(value) {
+            sp.edit().putInt(KEY_BEST, value).apply()
+        }
+
     companion object {
         const val LANG_EN = "en"
         const val LANG_RU = "ru"
@@ -24,5 +30,6 @@ class Prefs(context: Context) {
         private const val FILE = "clockbridge"
         private const val KEY_LANG = "lang"
         private const val KEY_DARK = "theme_dark"
+        private const val KEY_BEST = "best_score"
     }
 }
