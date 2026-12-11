@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Clockbridge",
+      "hasCanvas": false,
+      "bodyTextLen": 63,
+      "bodyTextHash": "c5fab5945ddeb7e86e82f9dd6c3e1896535836b8d17a616bf5e951627ecadd32",
+      "bodyTextPrefix": "Clockbridge — tell the time in English, with lessons in Russian",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Clockbridge",
+      "hasCanvas": false,
+      "bodyTextLen": 63,
+      "bodyTextHash": "c5fab5945ddeb7e86e82f9dd6c3e1896535836b8d17a616bf5e951627ecadd32",
+      "bodyTextPrefix": "Clockbridge — tell the time in English, with lessons in Russian",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
