@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Clockbridge</title>
 <!--
   Clockbridge — tell the time in English.
@@ -31,6 +31,12 @@
     first 20 (or the whole pool if it is smaller than 20 — no repeats).
     Those 20 are then reordered so neighbours differ in hour and in
     past/to. Nothing is a fixed list. Play again draws again.
+
+  Android
+    The same page is the UI of the Android 12+ app (phones and tablets).
+    A thin native shell supplies the splash screen, edge-to-edge bars,
+    the back gesture, and on-device English speech. In a browser those
+    hooks are absent and the page behaves on its own.
 -->
 <style>
   :root {
@@ -93,7 +99,7 @@
     -webkit-font-smoothing: antialiased;
   }
   button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; opacity: 0.5; }
   :focus-visible {
     outline: 3px solid var(--ink);
@@ -114,7 +120,11 @@
   .app {
     max-width: 1040px;
     margin: 0 auto;
-    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    padding:
+      calc(12px + var(--safe-top, env(safe-area-inset-top, 0px)))
+      calc(14px + var(--safe-right, env(safe-area-inset-right, 0px)))
+      calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+      calc(14px + var(--safe-left, env(safe-area-inset-left, 0px)));
   }
 
   .top {
@@ -609,10 +619,34 @@
   .ring { fill: none; }
 
   @media (min-width: 800px) {
-    .app { padding: 20px 24px 32px; }
+    .app {
+      padding:
+        calc(20px + var(--safe-top, env(safe-area-inset-top, 0px)))
+        calc(24px + var(--safe-right, env(safe-area-inset-right, 0px)))
+        calc(32px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)))
+        calc(24px + var(--safe-left, env(safe-area-inset-left, 0px)));
+    }
     .setup-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
     .choices.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .choice .clock { max-width: 200px; }
+    .choice .clock { max-width: 220px; }
+    .explore {
+      grid-template-columns: minmax(280px, 460px) minmax(280px, 1fr);
+      column-gap: 36px;
+      align-items: center;
+      justify-items: start;
+      text-align: left;
+    }
+    .explore > * { grid-column: 2; width: 100%; }
+    .explore > .clock-wrap {
+      grid-column: 1;
+      grid-row: 1 / span 24;
+      width: min(440px, 42vw);
+      margin: 0;
+      justify-self: center;
+      align-self: center;
+    }
+    .explore .stepper, .explore .row, .explore .seg { justify-content: flex-start; }
+    .explore .phrase, .explore .its, .explore .tip { text-align: left; }
   }
   @media (max-width: 720px) {
     .btn.xl { width: 100%; }
@@ -1839,6 +1873,7 @@
     document.documentElement.lang = isRu() ? "ru" : "en";
     var app = document.getElementById("app");
     app.innerHTML = '<div class="app" data-screen="' + screenName() + '">' + headerHTML() + stageHTML() + helpHTML() + "</div>";
+    syncNativeChrome();
   }
 
   function announce(text) {
@@ -1887,12 +1922,14 @@
     tone(523.25, t, 0.12, "sine", 0.05);
     tone(659.25, t + 0.09, 0.14, "sine", 0.05);
     tone(783.99, t + 0.17, 0.18, "sine", 0.04);
+    nativeBuzz("ok");
   }
   function sfxWrong() {
     if (!audioCtx || state.muted) return;
     var t = audioCtx.currentTime;
     tone(196, t, 0.16, "triangle", 0.04);
     tone(155, t + 0.1, 0.22, "triangle", 0.035);
+    nativeBuzz("no");
   }
   function sfxWin() {
     if (!audioCtx || state.muted) return;
@@ -1909,9 +1946,50 @@
     tone(233, t + 0.14, 0.28, "sine", 0.035);
   }
 
+  function nativeBridge() {
+    var bridge = window.ClockbridgeNative;
+    if (!bridge || typeof bridge.speak !== "function") return null;
+    return bridge;
+  }
+  function syncNativeChrome() {
+    var bridge = nativeBridge();
+    if (!bridge || typeof bridge.setTheme !== "function") return;
+    try { bridge.setTheme(state.theme === "dark" ? "dark" : "light"); } catch (err) {}
+  }
+  function nativeBuzz(kind) {
+    var bridge = nativeBridge();
+    if (!bridge || state.muted || typeof bridge.buzz !== "function") return;
+    try { bridge.buzz(kind); } catch (err) {}
+  }
+  function stopSpeech() {
+    var bridge = nativeBridge();
+    if (bridge && typeof bridge.stop === "function") {
+      try { bridge.stop(); } catch (err) {}
+    }
+    stopSpeech();
+  }
+  window.clockbridgeBack = function () {
+    if (state.mode === "learn" && state.lesson > 0) {
+      state.lesson -= 1;
+      state.lessonPick = null;
+      render();
+      return true;
+    }
+    if (state.game && (state.game.status === "play" || state.game.status === "end")) {
+      state.game.status = "setup";
+      state.game.feedback = null;
+      render();
+      return true;
+    }
+    return false;
+  };
   function speak(text, force) {
     if (!text) return;
     if (!force && !state.hear) return;
+    var bridge = nativeBridge();
+    if (bridge) {
+      try { bridge.speak(String(text)); return; } catch (err) {}
+    }
     var synth = window.speechSynthesis;
     if (!synth) return;
     synth.cancel();
@@ -2072,7 +2150,7 @@
   function startGame(kind, againBanner) {
     unlockAudio();
     clearTimeout(timer);
-    window.speechSynthesis && window.speechSynthesis.cancel();
+    stopSpeech();
     var pool = buildPool(state.difficulty, state.side);
     var picked = selectGameTimes(pool, GOAL);
     var rounds = kind === "set"
@@ -2209,7 +2287,7 @@
     var rec = recordScore(game.kind, state.difficulty, state.side, game.score);
     game.best = rec.best;
     game.isBest = rec.isBest;
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopSpeech();
     if (game.reason === "clear") sfxWin();
     else sfxFail();
     render();
@@ -2219,7 +2297,7 @@
   function setMode(mode) {
     if (mode !== "explore" && mode !== "quiz" && mode !== "set" && mode !== "learn") return;
     clearTimeout(timer);
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    stopSpeech();
     state.mode = mode;
     state.game = null;
     render();

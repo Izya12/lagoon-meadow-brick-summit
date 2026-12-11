@@ -1,0 +1,3 @@
+-keepattributes *Annotation*,JavascriptInterface,Signature
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.clockbridge.app.NativeBridge { *; }
