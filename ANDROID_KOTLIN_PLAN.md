@@ -153,4 +153,5 @@ Compose, WebView, сеть, аккаунты, аналитика, вшитые �
 - Этап 4 ✅: Explore — TTS, ±5, digital, snap 1/5 мин.
 - Этап 5 ✅: Quiz — 20 уникальных, 3 жизни, очки, мост (`BridgeView`), expert-типы в движке.
 - Этап 6 (частично): Set the Clock — старт, проверка, жизни и очки.
-- Дальше: уроки (8), полировка Set, splash/иконка, release в dist.
+- Этап 7 ✅: 8 уроков EN/RU (`lesson/Lessons.kt`), проверка в конце урока.
+- Дальше: splash/иконка, подпись release, APK в dist.

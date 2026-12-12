@@ -10,7 +10,11 @@ import kotlin.random.Random
 
 const val GOAL = 20
 
-enum class AppMode { EXPLORE, QUIZ_SETUP, QUIZ_PLAY, QUIZ_END, SET_SETUP, SET_PLAY, SET_END }
+enum class AppMode {
+    EXPLORE, LEARN,
+    QUIZ_SETUP, QUIZ_PLAY, QUIZ_END,
+    SET_SETUP, SET_PLAY, SET_END,
+}
 
 enum class RoundType { ANALOG, TO_PHRASE, TO_DIGITAL, SET }
 

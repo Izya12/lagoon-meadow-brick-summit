@@ -32,6 +32,7 @@ import com.clockbridge.app.time.formatDigital
 import com.clockbridge.app.time.meaningRu
 import com.clockbridge.app.time.phraseBare
 import com.clockbridge.app.time.spokenFrom
+import com.clockbridge.app.lesson.LESSONS
 import com.clockbridge.app.ui.BridgeView
 import com.clockbridge.app.ui.ClockView
 
@@ -47,6 +48,8 @@ class MainActivity : Activity() {
     private var mode = AppMode.EXPLORE
     private var session: GameSession? = null
     private var pendingAdvance: Runnable? = null
+    private var lessonIndex = 0
+    private var lessonPick: Int? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
@@ -72,6 +75,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnExplore).setOnClickListener { goExplore() }
         findViewById<Button>(R.id.btnQuiz).setOnClickListener { goQuizSetup() }
         findViewById<Button>(R.id.btnSet).setOnClickListener { goSetSetup() }
+        findViewById<Button>(R.id.btnLearn).setOnClickListener { goLearn() }
+        findViewById<Button>(R.id.btnLessonPrev).setOnClickListener { stepLesson(-1) }
+        findViewById<Button>(R.id.btnLessonNext).setOnClickListener { stepLesson(1) }
 
         findViewById<Button>(R.id.nudgeM5).setOnClickListener { nudge(-5) }
         findViewById<Button>(R.id.nudgeM1).setOnClickListener { nudge(-1) }
@@ -131,6 +137,34 @@ class MainActivity : Activity() {
         session = null
         mode = AppMode.SET_SETUP
         speech.stop()
+        render()
+    }
+
+    private fun goLearn() {
+        cancelPending()
+        session = null
+        lessonPick = null
+        mode = AppMode.LEARN
+        speech.stop()
+        render()
+    }
+
+    private fun stepLesson(delta: Int) {
+        val next = lessonIndex + delta
+        if (next in LESSONS.indices) {
+            lessonIndex = next
+            lessonPick = null
+            render()
+        }
+    }
+
+    private fun onLessonAnswer(i: Int) {
+        if (mode != AppMode.LEARN || lessonPick != null) return
+        lessonPick = i
+        val lesson = LESSONS[lessonIndex]
+        if (prefs.hear && i == lesson.answer) {
+            speech.speak(if (ru()) "Верно" else "Correct")
+        }
         render()
     }
 
@@ -291,6 +325,7 @@ class MainActivity : Activity() {
         bridge.darkTheme = dark
 
         val explore = mode == AppMode.EXPLORE
+        val learn = mode == AppMode.LEARN
         val quizPlay = mode == AppMode.QUIZ_PLAY
         val quizEnd = mode == AppMode.QUIZ_END
         val setPlay = mode == AppMode.SET_PLAY
@@ -298,6 +333,8 @@ class MainActivity : Activity() {
         val setup = mode == AppMode.QUIZ_SETUP || mode == AppMode.SET_SETUP
 
         findViewById<View>(R.id.exploreBar).visibility = if (explore) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.lessonNav).visibility = if (learn) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.lessonChoices).visibility = if (learn) View.VISIBLE else View.GONE
         findViewById<View>(R.id.setupPanel).visibility = if (setup) View.VISIBLE else View.GONE
         findViewById<View>(R.id.hud).visibility = if (quizPlay || setPlay) View.VISIBLE else View.GONE
         findViewById<View>(R.id.bridge).visibility = if (quizPlay || quizEnd) View.VISIBLE else View.GONE
@@ -307,6 +344,7 @@ class MainActivity : Activity() {
 
         clock.visibility = if (quizPlay) View.GONE else View.VISIBLE
         clock.draggable = explore || setPlay
+        if (learn) clock.draggable = false
         val showFine = explore && prefs.snap == 1
         findViewById<Button>(R.id.nudgeM1).visibility = if (showFine) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.nudgeP1).visibility = if (showFine) View.VISIBLE else View.GONE
@@ -315,6 +353,7 @@ class MainActivity : Activity() {
             setTextColor(muted)
             text = when (mode) {
                 AppMode.EXPLORE -> if (ru()) "Потяните стрелку" else "Drag a hand"
+                AppMode.LEARN -> if (ru()) "Урок ${lessonIndex + 1} из ${LESSONS.size}" else "Lesson ${lessonIndex + 1} of ${LESSONS.size}"
                 AppMode.QUIZ_SETUP -> if (ru()) "Кот через мост — $GOAL раундов, 3 жизни" else "Help the cat — $GOAL rounds, 3 lives"
                 AppMode.SET_SETUP -> if (ru()) "Поставьте стрелки по фразе" else "Set the hands to the phrase"
                 else -> ""
@@ -326,6 +365,7 @@ class MainActivity : Activity() {
                 hideFeedback()
                 refreshExplorePhrase()
             }
+            AppMode.LEARN -> renderLearn(ink, muted, good, bad)
             AppMode.QUIZ_SETUP, AppMode.SET_SETUP -> renderSetup()
             AppMode.QUIZ_PLAY -> renderQuizPlay(ink, muted, good, bad)
             AppMode.SET_PLAY -> renderSetPlay(ink, muted, good, bad)
@@ -335,6 +375,86 @@ class MainActivity : Activity() {
         styleModeTab(R.id.btnExplore, explore)
         styleModeTab(R.id.btnQuiz, mode.name.startsWith("QUIZ"))
         styleModeTab(R.id.btnSet, mode.name.startsWith("SET"))
+        styleModeTab(R.id.btnLearn, learn)
+    }
+
+    private fun renderLearn(ink: Int, muted: Int, good: Int, bad: Int) {
+        hideFeedback()
+        quizGrid.removeAllViews()
+        val lesson = LESSONS[lessonIndex]
+        val ru = ru()
+        val ex = lesson.examples.firstOrNull()
+        if (ex != null) clock.setTime(ClockTime(ex.h, ex.m))
+
+        findViewById<TextView>(R.id.phrase).apply {
+            setTextColor(ink)
+            text = if (ru) lesson.titleRu else lesson.titleEn
+        }
+
+        val body = buildString {
+            val paras = if (ru) lesson.parasRu else lesson.parasEn
+            for (p in paras) append(p).append("\n\n")
+            append(if (ru) lesson.ruleRu else lesson.ruleEn).append("\n\n")
+            for (e in lesson.examples) {
+                append("• ").append(lesson.exampleLine(e, ru)).append("\n")
+            }
+            append("\n").append(if (ru) lesson.askRu else lesson.askEn)
+        }
+        findViewById<TextView>(R.id.status).apply {
+            setTextColor(muted)
+            text = body
+        }
+        findViewById<TextView>(R.id.digitalRead).visibility = View.GONE
+
+        val pips = findViewById<TextView>(R.id.lessonPips)
+        pips.setTextColor(muted)
+        pips.text = (1..LESSONS.size).joinToString(" ") { i ->
+            if (i - 1 == lessonIndex) "●" else "○"
+        }
+        findViewById<Button>(R.id.btnLessonPrev).isEnabled = lessonIndex > 0
+        findViewById<Button>(R.id.btnLessonNext).isEnabled = lessonIndex < LESSONS.lastIndex
+
+        val choices = findViewById<LinearLayout>(R.id.lessonChoices)
+        choices.removeAllViews()
+        val opts = if (ru) lesson.optionsRu else lesson.optionsEn
+        opts.forEachIndexed { i, label ->
+            val b = Button(this).apply {
+                text = label
+                isAllCaps = false
+                if (lessonPick != null) {
+                    isEnabled = false
+                    setTextColor(
+                        when {
+                            i == lesson.answer -> good
+                            i == lessonPick -> bad
+                            else -> muted
+                        },
+                    )
+                } else {
+                    setOnClickListener { onLessonAnswer(i) }
+                }
+            }
+            choices.addView(b)
+        }
+
+        if (lessonPick != null) {
+            findViewById<TextView>(R.id.feedback).apply {
+                visibility = View.VISIBLE
+                setTextColor(if (lessonPick == lesson.answer) good else bad)
+                text = if (lessonPick == lesson.answer) {
+                    if (ru) "Верно!" else "Correct!"
+                } else {
+                    if (ru) "Не совсем." else "Not quite."
+                }
+            }
+            findViewById<TextView>(R.id.gloss).apply {
+                visibility = View.VISIBLE
+                setTextColor(muted)
+                text = if (ru) lesson.whyRu else lesson.whyEn
+            }
+        } else {
+            hideFeedback()
+        }
     }
 
     private fun renderSetup() {
@@ -563,7 +683,7 @@ class MainActivity : Activity() {
             }
             AppMode.QUIZ_END -> goQuizSetup()
             AppMode.SET_END -> goSetSetup()
-            AppMode.QUIZ_SETUP, AppMode.SET_SETUP -> goExplore()
+            AppMode.QUIZ_SETUP, AppMode.SET_SETUP, AppMode.LEARN -> goExplore()
         }
     }
 }
