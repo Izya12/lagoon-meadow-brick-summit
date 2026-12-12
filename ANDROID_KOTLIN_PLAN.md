@@ -150,4 +150,7 @@ Compose, WebView, сеть, аккаунты, аналитика, вшитые �
 - Этап 1 ✅: Activity, prefs (язык, тема, рекорд), шапка EN/RU/тема/рекорд.
 - Этап 2 ✅: `ClockView` — 4 стиля (school, minimal, bold, night), drag + snap 5 мин, фраза на экране.
 - Этап 3 ✅: `time/Phrase`, `PhraseRu`, `Pool`, `game/Distractors`; юнит-тесты в `app/src/test`.
-- Дальше: Explore (TTS, ±5), Quiz, Set the Clock, уроки, release APK.
+- Этап 4 ✅: Explore — TTS, ±5, digital, snap 1/5 мин.
+- Этап 5 ✅: Quiz — 20 уникальных, 3 жизни, очки, мост (`BridgeView`), expert-типы в движке.
+- Этап 6 (частично): Set the Clock — старт, проверка, жизни и очки.
+- Дальше: уроки (8), полировка Set, splash/иконка, release в dist.
